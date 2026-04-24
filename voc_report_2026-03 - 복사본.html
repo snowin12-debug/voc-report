@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>코웨이 CS VOC 분석 보고서 | 2026년 3월</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --blue-primary:  #2563EB;
+    --blue-light:    #EFF6FF;
+    --blue-mid:      #93C5FD;
+    --red:           #EF4444;
+    --orange:        #F97316;
+    --green:         #22C55E;
+    --yellow:        #EAB308;
+    --gray-900:      #0F172A;
+    --gray-800:      #1E293B;
+    --gray-700:      #334155;
+    --gray-500:      #64748B;
+    --gray-300:      #CBD5E1;
+    --gray-100:      #F1F5F9;
+    --white:         #FFFFFF;
+    --card-shadow:   0 4px 24px rgba(0,0,0,.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-900);
+    line-height: 1.65;
+  }
+
+  /* ── 헤더 ── */
+  header {
+    background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 50%, #3B82F6 100%);
+    color: #fff;
+    padding: 48px 64px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 99px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .6px;
+    margin-bottom: 16px;
+  }
+  header h1 { font-size: 32px; font-weight: 800; margin-bottom: 6px; }
+  header p  { font-size: 15px; opacity: .8; }
+  .header-meta {
+    margin-top: 24px; display: flex; gap: 24px; flex-wrap: wrap;
+  }
+  .header-meta span {
+    background: rgba(255,255,255,.12);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .header-meta b { font-weight: 700; font-size: 18px; margin-right: 4px; }
+
+  /* ── 본문 컨테이너 ── */
+  main { max-width: 1280px; margin: 0 auto; padding: 40px 32px 80px; }
+
+  /* ── 섹션 제목 ── */
+  .section-title {
+    font-size: 20px; font-weight: 700;
+    color: var(--gray-800);
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 20px;
+  }
+  .section-title .icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+  }
+  .section-title .icon.blue  { background: #DBEAFE; }
+  .section-title .icon.red   { background: #FEE2E2; }
+  .section-title .icon.green { background: #DCFCE7; }
+  .section-title .icon.orange{ background: #FFEDD5; }
+  .section-title .icon.purple{ background: #F3E8FF; }
+
+  /* ── 카드 ── */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 28px 32px;
+    box-shadow: var(--card-shadow);
+  }
+  .card + .card { margin-top: 0; }
+
+  /* ── 그리드 ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .section { margin-bottom: 40px; }
+
+  /* ── KPI 카드 ── */
+  .kpi-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 24px 28px;
+    box-shadow: var(--card-shadow);
+    border-top: 4px solid transparent;
+    transition: transform .2s;
+  }
+  .kpi-card:hover { transform: translateY(-3px); }
+  .kpi-card.blue  { border-top-color: var(--blue-primary); }
+  .kpi-card.red   { border-top-color: var(--red); }
+  .kpi-card.green { border-top-color: var(--green); }
+  .kpi-card.orange{ border-top-color: var(--orange); }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--gray-500); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 8px; }
+  .kpi-value { font-size: 36px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+  .kpi-value.blue  { color: var(--blue-primary); }
+  .kpi-value.red   { color: var(--red); }
+  .kpi-value.green { color: var(--green); }
+  .kpi-value.orange{ color: var(--orange); }
+  .kpi-sub { font-size: 13px; color: var(--gray-500); }
+  .kpi-badge {
+    display: inline-block; margin-top: 10px;
+    padding: 3px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 700;
+  }
+  .badge-up   { background:#DCFCE7; color:#16A34A; }
+  .badge-down { background:#FEE2E2; color:#DC2626; }
+  .badge-mid  { background:#FEF9C3; color:#CA8A04; }
+
+  /* ── 차트 래퍼 ── */
+  .chart-wrap { position: relative; height: 260px; }
+  .chart-wrap.tall { height: 320px; }
+
+  /* ── 바 리스트 ── */
+  .bar-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .bar-item { }
+  .bar-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar-label { font-weight: 600; color: var(--gray-700); }
+  .bar-val   { font-weight: 700; color: var(--blue-primary); }
+  .bar-track { height: 8px; background: var(--gray-100); border-radius: 99px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 99px;
+               background: linear-gradient(90deg, #2563EB, #60A5FA);
+               transition: width .8s cubic-bezier(.4,0,.2,1); }
+  .bar-fill.red    { background: linear-gradient(90deg, #EF4444, #FCA5A5); }
+  .bar-fill.orange { background: linear-gradient(90deg, #F97316, #FED7AA); }
+  .bar-fill.green  { background: linear-gradient(90deg, #22C55E, #86EFAC); }
+
+  /* ── 이슈 카드 ── */
+  .issue-list { display: flex; flex-direction: column; gap: 16px; }
+  .issue-card {
+    border-radius: 12px;
+    padding: 18px 20px;
+    border-left: 5px solid;
+    background: var(--gray-100);
+  }
+  .issue-card.high   { border-color: var(--red);    background: #FFF5F5; }
+  .issue-card.mid    { border-color: var(--orange);  background: #FFFBF0; }
+  .issue-card.low    { border-color: var(--blue-primary); background: var(--blue-light); }
+  .issue-card .tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 10px; border-radius: 99px; margin-bottom: 8px;
+  }
+  .issue-card.high .tag   { background: #FEE2E2; color: var(--red); }
+  .issue-card.mid  .tag   { background: #FFEDD5; color: var(--orange); }
+  .issue-card.low  .tag   { background: #DBEAFE; color: var(--blue-primary); }
+  .issue-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .issue-card p  { font-size: 13px; color: var(--gray-700); }
+  .issue-card .effect {
+    margin-top: 8px; font-size: 12px; font-weight: 600;
+    color: var(--gray-500); display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ── 원인 카드 ── */
+  .cause-list { display: flex; flex-direction: column; gap: 12px; }
+  .cause-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 18px;
+    background: var(--gray-100);
+    border-radius: 12px;
+  }
+  .cause-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--blue-primary); color: #fff;
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .cause-text { font-size: 14px; color: var(--gray-700); line-height: 1.6; }
+  .cause-text b { color: var(--gray-900); font-weight: 700; }
+
+  /* ── 패턴 테이블 ── */
+  .pattern-grid { display: flex; flex-direction: column; gap: 12px; }
+  .pattern-row {
+    display: grid; grid-template-columns: auto 1fr auto;
+    align-items: center; gap: 16px;
+    padding: 14px 18px;
+    background: var(--gray-100);
+    border-radius: 12px;
+  }
+  .pattern-icon { font-size: 22px; }
+  .pattern-info h4 { font-size: 14px; font-weight: 700; }
+  .pattern-info p  { font-size: 13px; color: var(--gray-500); margin-top: 2px; }
+  .pattern-freq {
+    padding: 4px 12px; border-radius: 99px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .freq-high { background:#FEE2E2; color:#DC2626; }
+  .freq-mid  { background:#FFEDD5; color:#C2410C; }
+  .freq-low  { background:#DBEAFE; color:#1D4ED8; }
+
+  /* ── 문제점 카드 ── */
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .problem-card {
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #FFF5F5;
+    border: 1px solid #FECACA;
+  }
+  .problem-card .num {
+    font-size: 24px; font-weight: 800; color: #FCA5A5; margin-bottom: 4px;
+  }
+  .problem-card p { font-size: 13px; color: var(--gray-700); line-height: 1.6; }
+
+  /* ── 푸터 ── */
+  footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--gray-500);
+    font-size: 12px;
+  }
+
+  /* ── 구분선 ── */
+  .divider { height: 1px; background: var(--gray-300); margin: 32px 0; }
+
+  /* ── 인사이트 박스 ── */
+  .insight-box {
+    background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+    border-left: 4px solid var(--blue-primary);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--gray-800);
+    margin-top: 20px;
+  }
+  .insight-box b { color: var(--blue-primary); }
+
+  @media (max-width: 768px) {
+    header { padding: 32px 24px; }
+    header h1 { font-size: 22px; }
+    main { padding: 24px 16px 60px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .problem-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ 헤더 ═══ -->
+<header>
+  <div class="header-badge">📊 Customer VOC Intelligence Report</div>
+  <h1>코웨이 CS 품질 분석 보고서</h1>
+  <p>2026년 3월 자가관리키트 배송 · 문자 알림 집중 분석 | 고객서비스기획팀</p>
+  <div class="header-meta">
+    <span><b>302</b>건 2월 비교기준</span>
+    <span><b>445</b>건 3월 전체문의</span>
+    <span><b>150</b>건 포커스 문의</span>
+    <span><b>+46%</b> 전월 대비 증가</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═══ 1. KPI 요약 ═══ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="icon blue">📈</span> 핵심 지표 요약
+    </div>
+    <div class="grid-4">
+      <div class="kpi-card blue">
+        <div class="kpi-label">3월 전체 문의</div>
+        <div class="kpi-value blue">445</div>
+        <div class="kpi-sub">전월 302건 대비</div>
+        <span class="kpi-badge badge-up">▲ +47.3%</span>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">포커스 문의 (키트·배송·문자)</div>
+        <div class="kpi-value red">150</div>
+        <div class="kpi-sub">전월 103건 대비</div>
+        <span class="kpi-badge badge-up">▲ +45.6%</span>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">전체 中 포커스 비중</div>
+        <div class="kpi-value green">33.7%</div>
+        <div class="kpi-sub">전월 34.1% 유사 수준</div>
+        <span class="kpi-badge badge-mid">→ 유지</span>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">복합 유형 문의</div>
+        <div class="kpi-value orange">56</div>
+        <div class="kpi-sub">2개 이상 키워드 복합</div>
+        <span class="kpi-badge badge-up">▲ 집중 관리 필요</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 2. 문의량 추이 + 유형별 분포 ═══ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="icon blue">📊</span> 문의 현황
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;">월별 문의량 비교</h3>
+        <div class="chart-wrap">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;">3월 포커스 유형별 분포</h3>
+        <div class="chart-wrap">
+          <canvas id="typeChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 3. 증가 키워드 ═══ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="icon orange">🔑</span> 키워드 빈도 증감 분석 (2월→3월)
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;">📈 급증 키워드 TOP 10</h3>
+        <p style="font-size:12px;color:var(--gray-500);margin-bottom:16px;">포커스 문의 내 단어 비중 증가량(pp)</p>
+        <div class="bar-list" id="incWords"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;">📉 감소 키워드 TOP 8</h3>
+        <p style="font-size:12px;color:var(--gray-500);margin-bottom:16px;">전월 대비 비중 감소 단어</p>
+        <div class="bar-list" id="decWords"></div>
+      </div>
+    </div>
+    <div class="insight-box" style="margin-top:20px;">
+      <b>💡 인사이트:</b> "자가관리(+6.7pp)", "계속(+5.1pp)", "아이콘/뜨는데(+4pp)" 등의 급증은 단순 배송 지연을 넘어
+      <b>제품 사용법 미숙지 + 알림 시스템 오작동</b>이 복합적으로 작용하고 있음을 시사합니다.
+    </div>
+  </section>
+
+  <!-- ═══ 4. 유형별 비중 추이 ═══ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="icon purple">📊</span> 문의 유형별 비중 추이 (2월 → 3월)
+    </div>
+    <div class="card" style="margin-bottom:24px;">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;">유형별 건수 비교 (막대 그래프)</h3>
+      <div class="chart-wrap tall">
+        <canvas id="categoryTrendChart"></canvas>
+      </div>
+      <div class="insight-box">
+        <b>💡 3대 급증 유형:</b>
+        <b>관리방식 변경(+11.0pp)</b>, <b>A/S·제품 이상(+17.1pp)</b>, <b>이전설치·주소변경(+5.0pp)</b>이
+        3월에 집중 증가. 봄 이사 시즌 + 자가관리 전환 수요가 복합 작용한 결과로 분석됩니다.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- 비중(%) 비교표 -->
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;">유형별 비중(%) 비교</h3>
+        <table id="categoryTable" style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:var(--gray-100);">
+              <th style="padding:10px 12px;text-align:left;font-weight:700;color:var(--gray-700);border-radius:8px 0 0 0;">유형</th>
+              <th style="padding:10px 12px;text-align:center;font-weight:700;color:var(--gray-700);">2월 비중</th>
+              <th style="padding:10px 12px;text-align:center;font-weight:700;color:var(--gray-700);">3월 비중</th>
+              <th style="padding:10px 12px;text-align:center;font-weight:700;color:var(--gray-700);border-radius:0 8px 0 0;">증감</th>
+            </tr>
+          </thead>
+          <tbody id="categoryTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 급증/감소 하이라이트 -->
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;">📌 주목 변화 TOP</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="padding:14px 16px;background:#FFF5F5;border-radius:12px;border-left:4px solid var(--red);">
+            <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px;">🔴 가장 큰 증가</div>
+            <div style="font-size:15px;font-weight:800;color:var(--gray-900);">A/S 및 제품 이상</div>
+            <div style="font-size:13px;color:var(--gray-600);margin-top:2px;">17.5% → 34.6% <b style="color:var(--red)">(+17.1pp)</b></div>
+            <div style="font-size:12px;color:var(--gray-500);margin-top:6px;">겨울철 기기 무리 사용 후 3월 고장·이상 증상 집중 접수</div>
+          </div>
+          <div style="padding:14px 16px;background:#FFFBF0;border-radius:12px;border-left:4px solid var(--orange);">
+            <div style="font-size:11px;font-weight:700;color:var(--orange);margin-bottom:4px;">🟠 급증 주목</div>
+            <div style="font-size:15px;font-weight:800;color:var(--gray-900);">관리 방식 변경 및 점검 요청</div>
+            <div style="font-size:13px;color:var(--gray-600);margin-top:2px;">2.0% → 13.0% <b style="color:var(--orange)">(+11.0pp)</b></div>
+            <div style="font-size:12px;color:var(--gray-500);margin-top:6px;">자가관리 신청 및 점검 코디 요청 급증 — 키트 배송 문의와 직결</div>
+          </div>
+          <div style="padding:14px 16px;background:#FFFBF0;border-radius:12px;border-left:4px solid var(--yellow);">
+            <div style="font-size:11px;font-weight:700;color:#CA8A04;margin-bottom:4px;">🟡 증가 주목</div>
+            <div style="font-size:15px;font-weight:800;color:var(--gray-900);">이전 설치 및 주소 변경</div>
+            <div style="font-size:13px;color:var(--gray-600);margin-top:2px;">2.0% → 7.0% <b style="color:#CA8A04">(+5.0pp)</b></div>
+            <div style="font-size:12px;color:var(--gray-500);margin-top:6px;">봄 이사 성수기 → 이전설치·오배송 복합 문의 급증</div>
+          </div>
+          <div style="padding:14px 16px;background:var(--blue-light);border-radius:12px;border-left:4px solid var(--blue-primary);">
+            <div style="font-size:11px;font-weight:700;color:var(--blue-primary);margin-bottom:4px;">🔵 감소 유형</div>
+            <div style="font-size:15px;font-weight:800;color:var(--gray-900);">폐필터 회수 요청/불만</div>
+            <div style="font-size:13px;color:var(--gray-600);margin-top:2px;">5.0% → 4.0% <b style="color:var(--blue-primary)">(-1.0pp)</b></div>
+            <div style="font-size:12px;color:var(--gray-500);margin-top:6px;">수거 문의는 상대적으로 안정세 유지</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 6. CS 답변 문제점 ═══ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="icon red">⚠️</span> CS 답변 주요 문제점
+    </div>
+    <div class="card">
+      <div class="problem-grid">
+        <div class="problem-card">
+          <div class="num">01</div>
+          <p><b>즉각 해결책 제시 미흡</b><br>배송 지연·미수령 시 "확인 후 연락드리겠습니다" 수준으로 끝나고, 즉각적인 대안(재발송 접수, 운송장 즉시 제공 등)을 제시하지 않음.</p>
+        </div>
+        <div class="problem-card">
+          <div class="num">02</div>
+          <p><b>재문의 차단 실패</b><br>같은 고객이 동일 건으로 재차 문의하는 패턴이 반복됨. 1회 응대에서 근원 해결이 이뤄지지 않은 구조적 문제.</p>
+        </div>
+        <div class="problem-card">
+          <div class="num">03</div>
+          <p><b>고객 감정 공감 부족</b><br>불만·격앙 상태 고객에게 정형화된 사과문 복붙 패턴 반복. 맥락에 맞는 적극적 공감과 재발방지 언급 부재.</p>
+        </div>
+        <div class="problem-card">
+          <div class="num">04</div>
+          <p><b>정보 제공 일관성 부족</b><br>같은 유형 문의에도 담당자에 따라 운송장 번호를 즉시 주거나, 물류팀 전달만 하거나 응대가 달라짐. 매뉴얼 부재.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 7. 근본 원인 ═══ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="icon orange">🔎</span> 근본 원인 분석
+    </div>
+    <div class="card">
+      <div class="cause-list">
+        <div class="cause-item">
+          <div class="cause-num">1</div>
+          <div class="cause-text"><b>주소지 변경 시스템 실시간 미반영</b> — 이사·주소 변경 정보가 필터/키트 배송 시스템에 즉시 연동되지 않아 이전 주소로 발송되는 오배송이 발생함.</div>
+        </div>
+        <div class="cause-item">
+          <div class="cause-num">2</div>
+          <div class="cause-text"><b>배송 알림 시스템(카톡/문자)과 실물 배송 불일치</b> — 완료 알림 발송 후 실제 도착 전 상황 또는 택배사 시스템 연동 지연으로 고객 혼란 유발.</div>
+        </div>
+        <div class="cause-item">
+          <div class="cause-num">3</div>
+          <div class="cause-text"><b>재고 부족·물류 비효율로 인한 부분 배송·지연</b> — 자가관리 신청 급증 대비 키트 재고 및 물류 처리 역량이 따라가지 못함. 3월 이사 성수기 영향 복합.</div>
+        </div>
+        <div class="cause-item">
+          <div class="cause-num">4</div>
+          <div class="cause-text"><b>자가관리 전환 후 사용자 교육 부재</b> — 전환 안내 문자 발송 이후 상세 사용법 안내(교체 주기, 방법, 아이콘 의미 등) 채널이 부족하여 문의로 이어짐.</div>
+        </div>
+        <div class="cause-item">
+          <div class="cause-num">5</div>
+          <div class="cause-text"><b>CS 응대 매뉴얼 및 교육 미흡</b> — 다양한 배송·자가관리 복합 케이스에 대한 명확한 대응 가이드라인 부재. 상담사별 응대 편차 발생.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 8. 개선 제안 ═══ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="icon green">✅</span> 실무 개선 제안
+    </div>
+    <div class="issue-list">
+      <div class="issue-card high">
+        <span class="tag">🔴 우선순위 상 · 즉시 시행</span>
+        <h4>주소지 변경 → 배송 시스템 실시간 자동 연동</h4>
+        <p>고객이 앱/웹/전화로 주소 변경 시 배송 예정 키트부터 즉시 변경 주소 반영. API 연동 또는 CRM↔물류 시스템 배치 주기 단축(일 1회 → 실시간).</p>
+        <div class="effect">→ 기대효과: <b>오배송 문의 50% 이상 감소 예상</b></div>
+      </div>
+      <div class="issue-card high">
+        <span class="tag">🔴 우선순위 상 · 즉시 시행</span>
+        <h4>배송 알림 정확도 개선 · 실시간 추적 링크 제공</h4>
+        <p>"배송 완료" 알림 발송 기준을 택배사 실제 수령 확인 후로 변경. 알림에 실시간 조회 링크 및 분실 신고 채널 포함.</p>
+        <div class="effect">→ 기대효과: <b>"완료 문자 받았는데 없어요" 문의 대폭 감소</b></div>
+      </div>
+      <div class="issue-card high">
+        <span class="tag">🔴 우선순위 상 · 이번 달 내 시행</span>
+        <h4>자가관리 전환 시 온보딩 안내 강화</h4>
+        <p>전환 확정 문자 발송 시 ① 첫 키트 예상 도착일 ② 필터 교체 방법 동영상 QR ③ 아이콘 의미 안내를 함께 발송. 앱 내 자가관리 가이드 접근성 개선.</p>
+        <div class="effect">→ 기대효과: <b>자가관리 관련 CS 문의 30~40% 감소</b></div>
+      </div>
+      <div class="issue-card mid">
+        <span class="tag">🟡 우선순위 중 · 1개월 내 시행</span>
+        <h4>CS 매뉴얼 재정비 및 상담사 교육</h4>
+        <p>배송·키트·알림 관련 케이스별 응대 스크립트 표준화. "1회 원스탑 해결" 지표 도입하여 재문의율 모니터링. 격앙 고객 대응 가이드라인 추가.</p>
+        <div class="effect">→ 기대효과: <b>담당자 편차 제거, 고객 만족도 향상</b></div>
+      </div>
+      <div class="issue-card mid">
+        <span class="tag">🟡 우선순위 중 · 분기 내 시행</span>
+        <h4>이사 성수기(봄·가을) 배송 물량 선제 대응 체계 구축</h4>
+        <p>3월·9월 이사 성수기 전 재고 선제 확보 및 물류 업체 SLA 강화. 주소 변경 안내 선행 SMS 발송(이사 예정 등록 고객 대상).</p>
+        <div class="effect">→ 기대효과: <b>계절성 문의 급증 완화</b></div>
+      </div>
+      <div class="issue-card low">
+        <span class="tag">🔵 우선순위 하 · 로드맵 검토</span>
+        <h4>온라인 자가 서비스 확대 (주소변경·배송조회·교체신청)</h4>
+        <p>앱/웹에서 주소 변경, 배송 추적, 추가 키트 요청을 스스로 해결 가능하도록 셀프서비스 기능 확대. CS 문의 전환율 최소화 목표.</p>
+        <div class="effect">→ 기대효과: <b>장기적 CS 인입량 감소, 디지털 고객 경험 개선</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 9. 종합 요약 ═══ -->
+  <section class="section">
+    <div class="card" style="background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;">
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;">📋 종합 요약</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <p style="font-size:13px;opacity:.8;margin-bottom:8px;font-weight:600;">이번 달 가장 주목할 변화</p>
+          <ul style="font-size:14px;line-height:2;padding-left:18px;">
+            <li>자가관리 키트 배송·문자 관련 문의 <b>+46%</b> 급증</li>
+            <li>"교체" 키워드 <b>+122%</b>로 단일 최대 증가</li>
+            <li>공기청정기 문의 <b>-62%</b>로 계절성 감소</li>
+            <li>복합 유형(배송+문자+키트) 문의 <b>56건</b> 집중</li>
+          </ul>
+        </div>
+        <div>
+          <p style="font-size:13px;opacity:.8;margin-bottom:8px;font-weight:600;">즉시 조치 권고 사항</p>
+          <ul style="font-size:14px;line-height:2;padding-left:18px;">
+            <li>🔴 주소 변경 → 배송 시스템 실시간 연동</li>
+            <li>🔴 배송 알림 정확도 개선 (완료 기준 변경)</li>
+            <li>🔴 자가관리 온보딩 안내 강화</li>
+            <li>🟡 CS 매뉴얼 재정비 및 상담사 교육</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  ⓒ 2026 코웨이 고객서비스기획팀 · 본 보고서는 Vertex AI(Gemini 2.5 Flash) 기반 자동 분석 결과입니다.
+</footer>
+
+<script>
+/* ── 공통 색상 ── */
+const BLUE   = '#2563EB';
+const LBLUE  = '#93C5FD';
+const RED    = '#EF4444';
+const ORANGE = '#F97316';
+const GREEN  = '#22C55E';
+const GRAY   = '#94A3B8';
+
+Chart.defaults.font.family = "'Pretendard','Apple SD Gothic Neo',sans-serif";
+
+/* ── 1. 월별 문의량 ── */
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['2월 전체', '3월 전체', '2월 포커스', '3월 포커스'],
+    datasets: [{
+      data: [302, 445, 103, 150],
+      backgroundColor: [LBLUE, BLUE, '#FED7AA', ORANGE],
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.raw}건` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 12 } } },
+      y: { grid: { color: '#F1F5F9' }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+/* ── 2. 유형별 도넛 ── */
+new Chart(document.getElementById('typeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['배송 단독', '자가관리/키트+배송', '문자/알림 단독', '자가관리/키트 단독', '배송+문자', '자가관리+배송+문자', '자가관리+문자'],
+    datasets: [{
+      data: [46, 28, 24, 18, 14, 14, 6],
+      backgroundColor: [BLUE,'#3B82F6','#60A5FA',ORANGE,RED,'#F87171','#FCA5A5'],
+      borderWidth: 0,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '62%',
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 11 }, padding: 12, boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}건` } }
+    }
+  }
+});
+
+/* ── 3. 포커스 문의 증가 키워드 ── */
+const incData = [
+  { label:'자가관리', val:6.7 },
+  { label:'계속',    val:5.1 },
+  { label:'확인',    val:4.9 },
+  { label:'교체',    val:4.8 },
+  { label:'제품',    val:4.7 },
+  { label:'뜨는데',  val:4.0 },
+  { label:'안내',    val:3.8 },
+  { label:'키트',    val:3.8 },
+  { label:'변경',    val:3.8 },
+  { label:'혹시',    val:3.7 },
+];
+const maxInc = Math.max(...incData.map(d=>d.val));
+const incContainer = document.getElementById('incWords');
+incData.forEach(d => {
+  incContainer.innerHTML += `
+    <div class="bar-item">
+      <div class="bar-header"><span class="bar-label">${d.label}</span><span class="bar-val">+${d.val}pp</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(d.val/maxInc*100)}%"></div></div>
+    </div>`;
+});
+
+/* ── 4. 포커스 문의 감소 키워드 ── */
+const decData = [
+  { label:'배송완료',  val:4.2 },
+  { label:'공기청정기',val:3.8 },
+  { label:'필터가',   val:3.1 },
+  { label:'수거',     val:2.9 },
+  { label:'나오지',   val:2.5 },
+  { label:'없습니다', val:2.2 },
+  { label:'교체하고', val:2.1 },
+  { label:'않아서',   val:1.9 },
+];
+const maxDec = Math.max(...decData.map(d=>d.val));
+const decContainer = document.getElementById('decWords');
+decData.forEach(d => {
+  decContainer.innerHTML += `
+    <div class="bar-item">
+      <div class="bar-header"><span class="bar-label">${d.label}</span><span class="bar-val" style="color:var(--red)">-${d.val}pp</span></div>
+      <div class="bar-track"><div class="bar-fill red" style="width:${Math.round(d.val/maxDec*100)}%"></div></div>
+    </div>`;
+});
+
+/* ── 4. 유형별 비중 추이 차트 ── */
+const catLabels = [
+  'A/S·제품이상',
+  '필터/배송·구매',
+  '관리방식·점검',
+  '계약·해지',
+  '이전설치·주소',
+  '폐필터 회수',
+  '납부·결제'
+];
+const catPrev  = [53,  82, 6,  10, 6,  15, 7];
+const catCurr  = [154, 135, 58, 43, 31, 18, 6];
+const catColors = [
+  '#EF4444','#3B82F6','#F97316','#8B5CF6','#EAB308','#22C55E','#94A3B8'
+];
+
+new Chart(document.getElementById('categoryTrendChart'), {
+  type: 'bar',
+  data: {
+    labels: catLabels,
+    datasets: [
+      {
+        label: '2월',
+        data: catPrev,
+        backgroundColor: 'rgba(148,163,184,0.5)',
+        borderColor: '#94A3B8',
+        borderWidth: 1.5,
+        borderRadius: 5,
+        borderSkipped: false,
+      },
+      {
+        label: '3월',
+        data: catCurr,
+        backgroundColor: catColors.map(c => c + 'CC'),
+        borderColor:      catColors,
+        borderWidth: 1.5,
+        borderRadius: 5,
+        borderSkipped: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { font: { size: 12 }, padding: 16 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}건` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: { grid: { color: '#F1F5F9' }, ticks: { font: { size: 11 } },
+           title: { display: true, text: '건수', font: { size: 11 } } }
+    }
+  }
+});
+
+/* 유형별 비중 테이블 */
+const prevT = 302, currT = 445;
+const tbody = document.getElementById('categoryTableBody');
+catLabels.forEach((label, i) => {
+  const pp = Math.round(catPrev[i]/prevT*1000)/10;
+  const cp = Math.round(catCurr[i]/currT*1000)/10;
+  const delta = Math.round((cp - pp)*10)/10;
+  const color = delta > 0 ? 'var(--red)' : delta < 0 ? 'var(--blue-primary)' : 'var(--gray-500)';
+  const sign  = delta > 0 ? '+' : '';
+  const bg    = (i % 2 === 0) ? '' : 'background:var(--gray-100);';
+  tbody.innerHTML += `
+    <tr style="${bg}">
+      <td style="padding:10px 12px;font-weight:600;">${label}</td>
+      <td style="padding:10px 12px;text-align:center;color:var(--gray-500);">${pp}%<br><span style="font-size:11px;">(${catPrev[i]}건)</span></td>
+      <td style="padding:10px 12px;text-align:center;font-weight:700;color:var(--blue-primary);">${cp}%<br><span style="font-size:11px;font-weight:400;">(${catCurr[i]}건)</span></td>
+      <td style="padding:10px 12px;text-align:center;font-weight:800;color:${color};">${sign}${delta}pp</td>
+    </tr>`;
+});
+</script>
+</body>
+</html>
